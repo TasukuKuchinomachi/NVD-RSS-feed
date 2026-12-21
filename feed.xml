@@ -4,11 +4,1227 @@
         <title>NVD CVE Feed</title>
         <link>https://github.com/TasukuKuchinomachi/NVD-RSS-feed</link>
         <description>Latest CVE entries from the National Vulnerability Database. This product uses the NVD API but is not endorsed or certified by the NVD.</description>
-        <lastBuildDate>Sun, 20 Dec 2026 23:19:21 GMT</lastBuildDate>
+        <lastBuildDate>Sun, 20 Dec 2026 23:27:24 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
         <copyright>National Vulnerability Database - NIST</copyright>
+        <item>
+            <title><![CDATA[CVE-2027-20594 [CVSS:3.1 6.5 MEDIUM]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2027-20594</link>
+            <guid isPermaLink="false">CVE-2027-20594</guid>
+            <pubDate>Sun, 20 Dec 2026 23:27:24 GMT</pubDate>
+            <description><![CDATA[In wlan, there is a possible permission bypass due to a logic error. This could lead to remote (proximal/adjacent) escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation. Patch ID: WCNCR00560216; Issue ID: MSV-14608.
+
+Score: 6.5 (MEDIUM)
+Vector: CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2027-20593 [CVSS:3.1 8.8 HIGH]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2027-20593</link>
+            <guid isPermaLink="false">CVE-2027-20593</guid>
+            <pubDate>Sun, 20 Dec 2026 23:27:24 GMT</pubDate>
+            <description><![CDATA[In wlan, there is a possible permission bypass due to a missing permission check. This could lead to remote (proximal/adjacent) escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation. Patch ID: WCNCR00560215; Issue ID: MSV-14607.
+
+Score: 8.8 (HIGH)
+Vector: CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-99502]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-99502</link>
+            <guid isPermaLink="false">CVE-2026-99502</guid>
+            <pubDate>Sun, 20 Dec 2026 23:25:03 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+s390/pci: Fix double-free and NULL deref in zpci MSI domain cleanup
+
+zpci_remove_parent_msi_domain() dereferences zbus->msi_parent_domain
+unconditionally and does not clear it afterwards.
+
+zpci_bus_create_pci_bus() removes the domain when pci_create_root_bus()
+fails, then zpci_bus_release() removes it again on the last kref_put(),
+reading ->fwnode from the freed irq_domain and freeing it twice.
+
+If zpci_alloc_domain() or zpci_create_parent_msi_domain() fails, no domain
+is created at all; zbus is kzalloc'd, so the same release path dereferences
+NULL.
+
+Return early when there is no domain, and clear the pointer after removing
+one.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-99501]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-99501</link>
+            <guid isPermaLink="false">CVE-2026-99501</guid>
+            <pubDate>Sun, 20 Dec 2026 23:25:03 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+s390/pci: Fix MSI directed-mode teardown IRQ bit count
+
+On s390 with directed interrupts enabled, zpci_msi_teardown_directed()
+frees the platform's maximum number of MSI bits (zdev->max_msi) instead
+of the actual allocated count (zdev->msi_nr_irqs). This corrupts the
+shared IRQ bitmap used by all PCI functions, causing lost interrupts and
+heap corruption. Fix zpci_msi_teardown_directed() to only free the
+actual allocated IRQ bit count.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-99500]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-99500</link>
+            <guid isPermaLink="false">CVE-2026-99500</guid>
+            <pubDate>Sun, 20 Dec 2026 23:25:02 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+s390/pci: Fix resource leak in zpci MSI setup
+
+If airq_iv_create() fails in __alloc_airq(), the zpci_sbv bit allocated
+by airq_iv_alloc_bit() is never freed. This permanently leaks one of the
+ZPCI_NR_DEVICES summary bits, reducing system capacity with each failed
+device hotplug. In systems with repeated device insertion failures or
+under memory pressure, all summary bits can be exhausted, preventing new
+PCI devices from being added until reboot.
+
+Add proper error handling to free the zpci_sbv bit and reset zdev->aisb
+if the AIBV creation fails.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-99499]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-99499</link>
+            <guid isPermaLink="false">CVE-2026-99499</guid>
+            <pubDate>Sun, 20 Dec 2026 23:25:02 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+s390/pci: Fix use-after-free race in zpci floating interrupt cleanup
+
+zpci_clear_irq() stops the adapter from raising new interrupts for the
+function, but a zpci_floating_irq_handler() already running on another CPU
+can still be scanning zdev->aibv when zpci_msi_teardown_floating() releases
+it.
+
+Clear the zpci_ibv[] entry so no further handler picks the vector up, then
+wait for a grace period before releasing it. The handler runs inside the
+rcu_read_lock() section that do_airq_interrupt() holds across
+airq->handler(), so synchronize_rcu() drains any handler still in flight.
+Release the vector and free the summary bit only after the grace period, so
+neither can be reused while a reader still holds the old pointer.
+
+zpci_ibv served both delivery modes, indexed by function under
+FLOATING and by cpu under DIRECTED. Only the floating vectors are
+published to and torn down under the interrupt handler, so split the
+directed vectors out into zpci_dibv and annotate zpci_ibv __rcu, which
+lets sparse check the accessors above.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-99211]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-99211</link>
+            <guid isPermaLink="false">CVE-2026-99211</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:38 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+netlink: reset skb headers before unicast and multicast filtering
+
+Socket filters can use SKF_NET_OFF and SKF_LL_OFF to read relative to
+an skb's network and MAC headers. Netlink producers may reserve
+headroom without resetting those headers, allowing a receiving socket's
+filter to read data before the initialized message.
+
+For example, IWPM HELLO replies are allocated with dev_alloc_skb(),
+which reserves NET_SKB_PAD bytes. An unprivileged NETLINK_RDMA user can
+attach a classic socket filter and disclose this headroom through the
+length of the delivered reply. The resets in netlink_dump() do not help
+because IWPM sends a separately allocated skb through netlink_unicast().
+
+Reset both headers before running the receiver's filter in unicast and
+broadcast delivery, as is already done for dump skbs. This also covers
+other netlink producers that reserve headroom without changing their
+allocation or message-building code.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-99208]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-99208</link>
+            <guid isPermaLink="false">CVE-2026-99208</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:37 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+drm/xe/oa: Zero OA buffer at allocation
+
+ttm_bo_type_kernel BOs are not guaranteed to be zeroed on allocation and
+may contain data from previously freed pages. Since the OA buffer is
+mmap'able by userspace, this can expose stale kernel memory contents.
+
+Streams opened with DRM_XE_OA_PROPERTY_OA_DISABLED allocate the OA
+buffer without calling xe_oa_init_oa_buffer(). Zero the buffer at
+allocation to prevent information disclosure through mmap.
+
+The existing zeroing in xe_oa_init_oa_buffer() remains necessary for
+zero report-id/timestamp detection on enable/re-enable.
+
+(cherry picked from commit 126c4c5388f9311a390b9b254a835b0cf0f55331)]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98972]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98972</link>
+            <guid isPermaLink="false">CVE-2026-98972</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:18 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+cgroup/cpuset: Don't access cpuset_cgrp_subsys.root in is_in_v2_mode()
+
+After seeing the patch [1] to guard is_in_v2_mode() with RCU, it makes
+me realize that is_in_v2_mode() may be called in a context where a new
+cgroup filesystem is being rebound with stale cpuset_cgrp_subsys.root
+pointer. Avoid this potential UaF situation by adding a new cpuset_v2_mode
+flag which is set when the cpuset_v2_mode mount option is used. This
+flag is written into only when cpuset_bind() is being called with a
+stable cpuset_cgrp_subsys.root value. The is_in_v2_mode() helper is
+modified to read the new cpuset_v2_mode flag instead of accessing
+cpuset_cgrp_subsys.root directly.
+
+[1] https://lore.kernel.org/lkml/20260929084124.626693-2-arighi@nvidia.com]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98960]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98960</link>
+            <guid isPermaLink="false">CVE-2026-98960</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:17 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+btrfs: don't stash io_uring encoded data across -EAGAIN
+
+Returning -EAGAIN while leaving btrfs_uring_encoded_data in the cmd PDU
+leaks if the request is cancelled or the ring exits before reissue.
+io_uring does not free driver PDU allocations on cleanup.
+
+Write: io_queue_sqe() always issues with IO_URING_F_NONBLOCK first, so
+return -EAGAIN before allocating and free data on every exit.
+
+Read: free on nowait -EAGAIN too; only -EIOCBQUEUED keeps the allocation
+for btrfs_uring_read_finished().]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98829]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98829</link>
+            <guid isPermaLink="false">CVE-2026-98829</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:08 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+wifi: mac80211: drop oversized fragments to avoid extra_len overflow
+
+In ieee80211_rx_h_defragment(), fragment payloads are accumulated into
+entry->extra_len as subsequent fragments arrive:
+
+        entry->extra_len += rx->skb->len;
+
+When the final fragment arrives, the head fragment is dequeued, and
+pskb_expand_head() is called with entry->extra_len to ensure sufficient
+tailroom for all queued fragments before copying:
+
+        if (skb_tailroom(rx->skb) < entry->extra_len) {
+                if (unlikely(pskb_expand_head(rx->skb, 0, entry->extra_len,
+                                              GFP_ATOMIC))) {
+                        ...
+                }
+        }
+        while ((skb = __skb_dequeue(&entry->skb_list))) {
+                skb_put_data(rx->skb, skb->data, skb->len);
+                dev_kfree_skb(skb);
+        }
+
+In commit 69f132236827 ("mac80211: shrink struct
+ieee80211_fragment_entry"), entry->extra_len was narrowed from unsigned
+int to u16 in order to reduce structure memory footprint.
+
+However, an IEEE 802.11 frame sequence can contain up to 16 fragments
+(frag numbers 0..15). If a sequence of large fragments arrives (e.g. from
+a malicious peer or rogue AP), the sum of fragment lengths can exceed
+65535 bytes (for example, 15 fragments of 4400 bytes total 66000 bytes).
+Because extra_len is a u16, this addition overflows and wraps around
+modulo 65536 (e.g. 66000 wraps to 464).
+
+Consequently, pskb_expand_head() allocates only the truncated amount of
+tailroom (or is skipped entirely if the head fragment already has >= 464
+bytes of tailroom). When skb_put_data() subsequently iterates through the
+queued skb list, it appends the full payload into the undersized buffer,
+causing skb_put() to trigger skb_over_panic() and crash the kernel in
+softirq context.
+
+A legitimate MSDU in IEEE 802.11 is at most 2304 bytes (or up to 7935/11454
+bytes for A-MSDU, which is not fragmented), well below U16_MAX.
+
+Fix this without increasing the size of struct ieee80211_fragment_entry by
+checking whether adding the incoming fragment length would exceed U16_MAX.
+If so, purge the queued fragments and drop the frame.
+
+[assign a separate drop reason]]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98820]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98820</link>
+            <guid isPermaLink="false">CVE-2026-98820</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:08 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+blk-mq: set RQF_USE_SCHED when the operation is known
+
+The cached requests are allocated for one operation but can be handed
+out for another. A passthrough command has RQF_USE_SCHED cleared, so
+using those flags for a subsequent read/write bio will insert it into
+the scheduler without ->prepare_request() and frees it without
+->finish_request(). For kyber, this leaks the domain token acquired at
+dispatch and stalls the queue.
+
+Don't set RQF_USE_SCHED based on the first operation the batch happened
+to be allocated for. Instead, set it after the request is claimed by an
+operation. Introduce a helper function, blk_mq_rq_late_init() for this,
+and absorb blk_mq_rq_time_init() since the two run together.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98816]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98816</link>
+            <guid isPermaLink="false">CVE-2026-98816</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:08 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+bpf: Fix overflow of jump offset in constant blinding
+
+bpf_jit_blind_insn() rewrites 'if rX op imm goto off' into:
+
+  AX = imm ^ rnd
+  AX ^= rnd
+  if rX op AX goto off
+
+and subtracts 2 from off when the jump is backward. off is s16, so
+-32767 and -32768 wrap and the jump goes 32767 insns forward, past the
+end of the prog. The jump is inside the patch, hence bpf_adj_branches()
+doesn't check it. The kernel crashes when such prog runs with
+bpf_jit_harden=2.
+
+Return -ERANGE in such case. bpf_jit_blind_constants() fails the same
+way when blinding of other insns moves a jump out of range.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98814]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98814</link>
+            <guid isPermaLink="false">CVE-2026-98814</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:07 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+nvme: fix command effects log lifetime for multipath heads
+
+KASAN reported a use-after-free when an I/O passthrough command was sent
+through a multipath namespace head after the controller path that first
+created the head had been removed:
+
+  BUG: KASAN: slab-use-after-free in nvme_command_effects+0x192/0x200 [nvme_core]
+  Read of size 4 at addr ffff888141b14400 by task nvme/19811
+  nvme_command_effects+0x192/0x200 [nvme_core]
+  nvme_cmd_allowed+0x7e/0x1b0 [nvme_core]
+  nvme_user_cmd.constprop.0+0x1b5/0x450 [nvme_core]
+  nvme_ns_head_chr_ioctl+0xf4/0x2a0 [nvme_core]
+
+Move the log cache to the subsystem, with one entry per command set. Both
+controllers and namespace heads hold subsystem references, keeping their
+log pointers valid until subsystem release.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98813]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98813</link>
+            <guid isPermaLink="false">CVE-2026-98813</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:07 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+bpf: Hold map BTF for the memory allocator destructor record
+
+bpf_ma_set_dtor() duplicates map->record so that the bpf_mem_alloc
+destructor can release the special fields of hash and rhash map elements
+once the allocator frees them for good. btf_record_dup() only acquires
+references on kernel and module BTF. Fields whose types live in the map
+BTF keep pointing into it: a kptr to a local type refers to map->btf,
+and a list_head or rb_root field carries a value_rec owned by the struct
+meta table of map->btf.
+
+That borrowed state can outlive the map. When RCU callbacks are still in
+flight, bpf_mem_alloc_destroy() copies the allocator and defers the final
+drain, together with the destructor context, to a workqueue.
+bpf_map_free() then frees map->record and drops the map's BTF reference
+as soon as map_free() returns. Once the program that loaded the BTF is
+gone as well, the BTF is freed while the worker still uses the
+duplicate. The worker dereferences it through btf_is_kernel() and
+btf_find_struct_meta() in bpf_obj_free_fields() when destroying elements
+that were freed under RCU, and through btf_is_kernel() in
+btf_record_free() when releasing the context itself:
+
+  BUG: KASAN: slab-use-after-free in btf_is_kernel+0x19/0x30
+  Read of size 1 at addr ffff88811505dce8 by task kworker/u16:2/50
+  Workqueue: events_unbound free_mem_alloc_deferred
+  Call Trace:
+   btf_is_kernel+0x19/0x30
+   btf_record_free+0xc7/0xf0
+   htab_dtor_ctx_free+0x1a/0x30
+   free_mem_alloc_no_barrier+0x39/0x230
+   free_mem_alloc_deferred+0x2a/0x40
+   process_scheduled_works+0x5ce/0x9d0
+   worker_thread+0x42a/0x5e0
+   kthread+0x1f5/0x230
+   ret_from_fork+0x1dd/0x390
+   ret_from_fork_asm+0x1a/0x30
+
+  Allocated by task 358:
+   __kmalloc_cache_noprof+0x287/0x510
+   btf_new_fd+0xf7/0x3d0
+   __sys_bpf+0x487/0x840
+
+  Freed by task 0:
+   kfree+0x186/0x560
+   rcu_core+0x6f6/0xd40
+
+Freeing a map that still holds more elements than the allocator's high
+watermark is enough to get there, because the bulk free during teardown
+queues the RCU callback that makes bpf_mem_alloc_destroy() defer.
+Non-preallocated hash maps and resizable hash maps both register the
+destructor and are affected alike.
+
+Keep one reference on the map BTF in the destructor context. Every
+non-kernel pointer in the duplicated record is either map->btf or memory
+owned by it, so a single reference covers kptrs, list heads, and rb
+roots, and mirrors what bpf_map_meta_alloc() does for the duplicated
+record of an inner map. Release it only after the duplicated record has
+been freed: the worker is preemptible and not in an RCU read-side
+critical section, so dropping the last reference first would let the
+BTF be freed while btf_record_free() still reads its fields.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98802]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98802</link>
+            <guid isPermaLink="false">CVE-2026-98802</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:07 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+seg6: ensure packet data is writable before modifying SRH and IPv6 DA
+
+advance_nextseg() modifies the SRH Segments Left field and the IPv6
+destination address without ensuring the packet data is writable.
+seg6_next_csid_advance_arg() has the same problem when it advances the
+NEXT-C-SID argument in the destination address.
+
+The skb may be cloned, for example by an AF_PACKET socket receiving on
+the ingress device. advance_nextseg() and seg6_next_csid_advance_arg()
+then write into the packet data shared with the clone. A read from that
+socket can return the modified packet instead of the received one. The
+simplified path below shows this for advance_nextseg():
+
+__netif_receive_skb_one_core
+  __netif_receive_skb_core
+    deliver_skb               [orig: users=2, cloned=0]
+      packet_rcv
+        skb_clone             clone queued to the AF_PACKET socket
+        consume_skb(orig)     [orig: users=1, cloned=1]
+  ipv6_rcv
+    ip6_rcv_core              skb_share_check: no-op [orig: users=1]
+    [...]
+      input_action_end_core
+        advance_nextseg       writes into the data shared with the clone
+
+Call skb_ensure_writable() in advance_nextseg() and in
+seg6_next_csid_advance_arg() before they modify the packet data.
+skb_ensure_writable() may reallocate skb->head, which invalidates the
+pointers into the packet data taken before the call.
+advance_nextseg() now returns a valid SRH pointer, or NULL if
+skb_ensure_writable() fails.
+seg6_next_csid_advance_arg() takes the pointer to the destination
+address from the skb after skb_ensure_writable().
+On failure, the callers drop the packet with SKB_DROP_REASON_NOMEM.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98801]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98801</link>
+            <guid isPermaLink="false">CVE-2026-98801</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:06 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+net: restrict SO_RESERVE_MEM to TCP sockets and cap max value
+
+Commit 2bb2f5fb21b0 ("net: add new socket option SO_RESERVE_MEM") and
+commit d00c8ee31729 ("net: fix possible NULL deref in sock_reserve_memory")
+only checked sk_has_account(sk), which is true for both TCP and UDP
+sockets.
+
+However, SO_RESERVE_MEM and sk_unused_reserved_mem() are currently only
+supported by TCP:
+- On UDP sockets, sk->sk_forward_alloc is protected by
+  sk->sk_receive_queue.lock, whereas sock_reserve_memory() and
+  sock_release_reserved_memory() only acquire lock_sock(sk). Concurrent
+  UDP packet reception/release and setsockopt(SO_RESERVE_MEM) corrupt
+  sk_forward_alloc and memcg accounting.
+- udp_rmem_release() reclaims excess sk_forward_alloc without
+  accounting for sk_unused_reserved_mem(sk).
+
+Restrict sock_reserve_memory() to TCP sockets (sk_is_tcp(sk)) for now.
+Supporting SO_RESERVE_MEM for UDP (acquiring sk_receive_queue.lock and
+honoring sk_unused_reserved_mem() in udp_rmem_release()) can be done in
+a future net-next series if needed.
+
+In addition, reject val > SZ_1G with -EINVAL in
+sk_setsockopt(SO_RESERVE_MEM). Without an upper bound, values near
+INT_MAX cause sk_mem_pages(delta) and (pages << PAGE_SHIFT) to overflow
+32-bit signed int, corrupting sk->sk_forward_alloc and
+sk->sk_reserved_mem. Using a page-aligned cap (SZ_1G) ensures that the
+page-rounded sk->sk_reserved_mem reported by getsockopt(SO_RESERVE_MEM)
+can always be passed back to setsockopt(SO_RESERVE_MEM).]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98789]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98789</link>
+            <guid isPermaLink="false">CVE-2026-98789</guid>
+            <pubDate>Sun, 20 Dec 2026 23:24:06 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+bpf: Fix objects stuck in free_by_rcu_ttrace
+
+do_call_rcu_ttrace() returns early when call_rcu_ttrace_in_progress is set
+and leaves the objects in free_by_rcu_ttrace. __free_rcu() frees
+waiting_for_gp_ttrace only and clears the flag. Hence the objects that
+free_bulk() or __free_by_rcu() added while RCU tasks trace GP was in flight
+stay in free_by_rcu_ttrace until free_bulk() or alloc_bulk() is called for
+the same bpf_mem_cache again, which may never happen. The number of such
+objects is not bounded.
+
+Turn call_rcu_ttrace_in_progress into three states:
+0 - idle
+1 - __free_rcu() is queued
+2 - __free_rcu() is queued and free_by_rcu_ttrace got more objects since
+
+do_call_rcu_ttrace() sets 2. __free_rcu() does cmpxchg(1 -> 0) and starts
+the next GP when it fails. It cannot clear the flag first and check
+free_by_rcu_ttrace later, since bpf_mem_alloc_destroy() frees bpf_mem_cache
+without waiting for RCU callbacks when the flag is zero.
+
+Now __free_rcu() queues itself, so the one that didn't see 'draining' may
+do call_rcu_tasks_trace() after rcu_barrier_tasks_trace() in
+free_mem_alloc(). Queue it under rcu_read_lock() and do synchronize_rcu()
+before the barriers. Calling rcu_barrier_tasks_trace() twice works too, but
+creating and destroying hash maps in a loop on many cpus slows down to one
+free_mem_alloc() per GP and kworkers pile up.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98599]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98599</link>
+            <guid isPermaLink="false">CVE-2026-98599</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:54 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+bpf: Reject non-negative offsets in stack_slot_obj_get_spi()
+
+bpf_get_spi() computes (-off - 1) / BPF_REG_SIZE using C division,
+which truncates toward zero. For off == 0, this produces spi 0, the
+same index used by the valid stack slot at fp-8.
+
+stack_slot_obj_get_spi() currently checks alignment and the resulting
+spi bounds, but does not reject the non-negative offset itself. It can
+therefore validate a PTR_TO_STACK register holding fp+0 against an
+iterator stored at fp-8 even though the runtime receives the actual fp+0
+pointer. An effectful iterator kfunc can then interpret memory outside
+the BPF stack as iterator state.
+
+Reject non-negative offsets before converting the offset to an spi. All
+valid stack objects begin at a negative offset from the frame pointer.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98530]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98530</link>
+            <guid isPermaLink="false">CVE-2026-98530</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:49 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+kprobes: Fix permanent hang when flushing the kprobe optimizer
+
+Writing 0 to /proc/sys/debug/kprobes-optimization while a kprobe is
+jump-optimized never returns. The writer sleeps in D state forever with
+kprobe_sysctl_mutex held, so any later read or write of that sysctl
+hangs as well. For example, with vfs_read+9 as an optimizable address
+in this build:
+
+  # cd /sys/kernel/tracing
+  # echo 'p:myprobe vfs_read+9' >> kprobe_events
+  # echo 1 > events/kprobes/myprobe/enable
+  # # wait until /sys/kernel/debug/kprobes/list shows [OPTIMIZED]
+  # echo 0 > /proc/sys/debug/kprobes-optimization
+
+  INFO: task sh:246 blocked for more than 10 seconds.
+  Call Trace:
+   <TASK>
+   __schedule+0x1176/0x4f70
+   schedule+0xdc/0x2c0
+   schedule_timeout+0x17b/0x260
+   wait_for_completion+0x173/0x3c0
+   wait_for_kprobe_optimizer_locked+0xbc/0x130
+   proc_kprobes_optimization_handler+0x156/0x1b0
+   proc_sys_call_handler+0x324/0x490
+   vfs_write+0x52d/0xfe0
+   ksys_write+0xff/0x200
+   do_syscall_64+0x106/0x630
+   entry_SYSCALL_64_after_hwframe+0x77/0x7f
+   </TASK>
+  ...
+  INFO: task cat:265 is blocked on a mutex likely owned by task sh:246.
+
+wait_for_kprobe_optimizer_locked() reinitializes optimizer_completion,
+asks the optimizer thread to flush and sleeps in wait_for_completion().
+The thread drains the (un)optimizing lists, but calls complete() only
+if completion_done() is true, i.e. if the completion is already done,
+which never happens while someone waits. disarm_all_kprobes() and
+kprobe_trace_self_tests_init() wait the same way.
+
+Calling complete() unconditionally would not be enough: the waiter
+drops kprobe_mutex while it sleeps, and nothing else serializes the
+sysctl handler against the debugfs "enabled" file. A second flusher
+that still finds the lists non-empty, e.g. because a disabled probe is
+queued for unoptimizing, reinitializes the completion under the first:
+
+  sysctl write                      debugfs "enabled" write
+  unoptimize_all_kprobes()
+    wait_for_kprobe_optimizer_locked()
+      init_completion(c)
+      mutex_unlock(&kprobe_mutex)
+      wait_for_completion(c)
+                                    disarm_all_kprobes()
+                                      wait_for_kprobe_optimizer_locked()
+                                        init_completion(c)
+                                          // c->wait is reset, the first
+                                          // waiter is off the queue
+                                        mutex_unlock(&kprobe_mutex)
+                                        wait_for_completion(c)
+  kprobe_optimizer()
+    complete(c)
+      // wakes the debugfs writer only
+
+where c is &optimizer_completion. Lining up the two writes during an
+optimizer pass loses the sysctl writer this way.
+
+Replace the completion with a counter of optimizer passes, bumped at the
+end of each pass and signalled with wake_up_var_locked(), both under
+kprobe_mutex. A flusher samples the count and waits with
+wait_var_event_mutex(), which drops kprobe_mutex only while sleeping, so
+a new count means a whole pass ran in the meantime. Nothing is
+reinitialized, so several flushers can sleep in the wait at once.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98424]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98424</link>
+            <guid isPermaLink="false">CVE-2026-98424</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:41 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+wifi: cfg80211: undo netns switch if renaming the wiphy fails
+
+Once all the interfaces have been moved, cfg80211_switch_netns()
+moves the wiphy itself by setting its network namespace and then
+renaming it, which makes sysfs move it. The rename can fail (but
+only on allocation failures), leaving things mixed up and hitting
+the warning there.
+
+Ignoring it isn't great, undo the move and let the change fail
+in this case. If undo fails then WARN, then things would again
+be stuck in two different network namespaces.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98401 [CVSS:3.1 7.5 HIGH]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98401</link>
+            <guid isPermaLink="false">CVE-2026-98401</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:39 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+net: iptunnel: fix stale transport header during tunnel decapsulation
+
+Syzbot reported a crash in qdisc_pkt_len_segs_init() caused by a stale
+transport_header offset after tunnel decapsulation.
+
+BUG: unable to handle page fault for address: ffffed102091a42e
+Oops: Oops: 0000 [#1] SMP KASAN NOPTI
+CPU: 0 UID: 0 PID: 340 Comm: qdisc_uaf_repro Not tainted 7.2.0-rc4-00061-g248951ddc14d #256 PREEMPT(full)
+Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+RIP: 0010:__asan_load2
+<IRQ>
+qdisc_pkt_len_segs_init (net/core/dev.c:4145)
+__dev_queue_xmit (net/core/dev.c:4787)
+br_dev_queue_push_xmit (net/bridge/br_forward.c:53)
+br_handle_frame_finish (net/bridge/br_input.c:229)
+br_handle_frame (net/bridge/br_input.c:315)
+__netif_receive_skb_core.constprop.0 (net/core/dev.c:6099)
+__netif_receive_skb_list_core (net/core/dev.c:6287)
+netif_receive_skb_list_internal (net/core/dev.c:6445)
+napi_complete_done (net/core/dev.c:6813)
+gro_cell_poll (net/core/gro_cells.c:74)
+__napi_poll (net/core/dev.c:7735)
+net_rx_action (net/core/dev.c:7798 net/core/dev.c:7955)
+handle_softirqs (kernel/softirq.c:622)
+do_softirq (kernel/softirq.c:523  kernel/softirq.c:510 )
+__local_bh_enable_ip (kernel/softirq.c:450)
+tun_get_user (drivers/net/tun.c:1986 (discriminator 1))
+tun_chr_write_iter (drivers/net/tun.c:2032)
+
+The issue is completely latent until qdisc read transport header in
+commit 7fb4c1967011 ("net: pull headers in qdisc_pkt_len_segs_init()").
+The crash requires four conditions to line up:
+
+1. The incoming packet is encapsulated and carries GSO metadata. The outer
+   transport header offset is stored in skb->transport_header while the
+   packet is still in the outer tunnel context.
+2. The tunnel receiver strips the outer headers. skb->data is advanced to
+   the inner frame, but skb->transport_header is left pointing to the
+   now-removed outer L4 header, so it becomes a negative offset relative to
+   the new data.
+3. The inner frame is not delivered to the local IP stack. Instead, it
+   is forwarded at L2 by a bridge or HSR, so ip_rcv_core() never runs and
+   the transport header is not reset to the inner L4 offset.
+4. The forwarding path calls __dev_queue_xmit(), which enters
+   qdisc_pkt_len_segs_init(). That function computes the GSO header length
+   from skb_transport_offset(skb). Because the offset is negative, the
+   unsigned cast overflows and pskb_may_pull(skb, hdr_len +
+   sizeof(struct tcphdr)) reads past the end of the skb, triggering a
+   KASAN fault or page fault.
+
+The issue specifically requires GSO packets (shinfo->gso_size != 0), which
+are processed/aggregated through gro_cells. Fix this by clearing
+transport_header to the ~0U sentinel in gro_cell for all tunnnel driver.
+GTP does not support GRO/GSO, drop the evil GSO packets in GTP directly.
+
+Score: 7.5 (HIGH)
+Vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98394]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98394</link>
+            <guid isPermaLink="false">CVE-2026-98394</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:39 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+af_unix: Return immediately when manage_oob() returns NULL for 0-length buffer.
+
+Fahad Alharbi reported that recv(0, MSG_PEEK) triggers busy-wait
+in unix_stream_read_generic() if recv() is blocking and the last
+skb in the queue is MSG_OOB skb.
+
+In such a situation, TCP returns 0 immediately regardless of
+blocking or non-blocking.
+
+Let's follow the behaviour.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98393]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98393</link>
+            <guid isPermaLink="false">CVE-2026-98393</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:39 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+net: ipv4: Fix UDP length overflow with PMTU discover and big MTU
+
+This commit bounds cork->base.fragsize to IP_MAX_MTU to avoid a
+possible overflow of UDP length that triggers a WARN in
+udp_set_len_short when setsockopt IP_MTU_DISCOVER is set to
+IP_PMTUDISC_PROBE, and a large packet is sent over a netdev with an
+unusually large MTU.
+
+Steps to reproduce:
+
+1. Set device MTU bigger than IP_MAX_MTU + 20. cork->base.fragsize will
+   be set to that MTU in ip_setup_cork.
+2. Set IP_MTU_DISCOVER to IP_PMTUDISC_PROBE. It lets maxnonfragsize be
+   set to device MTU (cork->fragsize) in __ip_append_data, rather than
+   to IP_MAX_MTU.
+3. Send 65528 bytes of payload (+8 bytes of UDP header, +20 bytes of
+   IPv4 header). Device MTU allows it (it's only one byte bigger than
+   IP_MAX_MTU + IPv4 header, and the device MTU is bigger than that).
+4. The UDP length in the built packet is 65536, which overflows the
+   16-bit length field and triggers the WARN in udp_set_len_short.
+
+Note: IP_PMTUDISC_DO with IPv4 is safe, because ip_dst_mtu_maybe_forward
+always clamps at IP_MAX_MTU, unlike ip6_dst_mtu_maybe_forward.
+
+The Fixes tag points at the first commit where I could reproduce the
+overflow with IPv4 and IP_PMTUDISC_PROBE.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98332]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98332</link>
+            <guid isPermaLink="false">CVE-2026-98332</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:33 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+wifi: mac80211: only operate on TDLS peers in the TDLS code
+
+ieee80211_tdls_oper() can operate on the AP station, which then
+yields various warnings when the AP station is removed then or
+at a later point in time after being confused for a TDLS peer.
+
+Always check that the station is a TDLS peer.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98330 [CVSS:3.1 7 HIGH]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98330</link>
+            <guid isPermaLink="false">CVE-2026-98330</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:33 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+wifi: cfg80211: get the wiphy out of a dying network namespace
+
+When a network namespace is destroyed, cfg80211_pernet_exit() moves any
+wiphy back to the initial namespace, and just warns if that fails. But
+moving an interface can fail (due to allocation failures), and then the
+wiphy is left behind with a garbage netns pointer:
+
+  Kernel mode fault at addr 0x30
+  genlmsg_multicast_netns.constprop.0+0x46/0xcf [cfg80211]
+  nl80211_notify_wiphy+0xcd/0xe8 [cfg80211]
+  wiphy_unregister+0x169/0x3fc [cfg80211]
+
+Note that commit debac3a20dec ("net: Remove conflicting altnames for
+dying netns in __dev_change_net_namespace().") fixed another path
+that could reach it without allocation failures.
+
+Remove interfaces that cannot be moved instead of failing the switch,
+so that the wiphy always ends up in the initial namespace. In this
+case the netdev core will unregister the interfaces anyway.
+
+Score: 7 (HIGH)
+Vector: CVSS:3.1/AV:L/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:H]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98321]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98321</link>
+            <guid isPermaLink="false">CVE-2026-98321</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:32 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+netfilter: nf_nat: unregister and release hooks on error
+
+If nf_hook_entries_insert_raw() fails, the NAT hooks get never released,
+resulting in a memleak.
+
+Postpone setting nat_proto_net->nat_hook_ops when the hooks are
+registered to simplify the error path to decide whether the nat hooks
+need unwinding.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98318 [CVSS:3.1 7.8 HIGH]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98318</link>
+            <guid isPermaLink="false">CVE-2026-98318</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:32 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+smb: client: validate absolute native symlink targets before NT fixups
+
+With symlinkroot unset, an absolute target is copied without conversion
+to an NT drive path. Later code still assumes an NT prefix is present
+when modifying the target and calculating the print name length.
+
+For "/ab", this causes two failures: sym[5] and path[5] are written
+past their allocations, and plen -= 2 * poff subtracts an assumed
+8-byte prefix from a 6-byte UTF-16 target, wrapping u16 plen to 65534.
+That underflow causes another overflow: memcpy() copies 65534 bytes
+into a 24-byte buffer. A user with write access to a mounted share
+can trigger these bugs with default settings.
+
+Validate the NT drive prefix, including an ASCII drive letter, before
+accessing fixed offsets or subtracting the prefix length.
+
+Score: 7.8 (HIGH)
+Vector: CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98317]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98317</link>
+            <guid isPermaLink="false">CVE-2026-98317</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:32 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+neighbour: Enforce min/max to NDTPA_INTERVAL_PROBE_TIME_MS.
+
+NDTPA_INTERVAL_PROBE_TIME_MS sets .type and .min but misses
+.validation_type, so no validation is applied:
+
+  # ynl --family rt-neigh --do setneightbl \
+  --json '{"name": "arp_cache", "parms": {"interval-probe-time-ms": 0}}'
+
+  # ynl --family rt-neigh --dump getneightbl --output-json | \
+  jq '.[] | select(.name == "arp_cache" and has("config"))
+          | .parms["interval-probe-time-ms"]'
+  0
+
+Moreover, nla_get_msecs() uses msecs_to_jiffies(), and u64 is
+silently cast to u32, so a larger value can bypass the min check:
+
+  e.g. 4294967296 == 0x100000000
+
+  # ynl --family rt-neigh --do setneightbl \
+  --json '{"name": "arp_cache", "parms": {"interval-probe-time-ms": 4294967296}}'
+
+  # ynl --family rt-neigh --dump getneightbl --output-json | \
+  jq '.[] | select(.name == "arp_cache" and has("config"))
+          | .parms["interval-probe-time-ms"]'
+  0
+
+msecs_to_jiffies() returns MAX_JIFFY_OFFSET if the value is
+larger than INT_MAX.  Also, INT_MAX ms overflows int NEIGH_VAR()
+when HZ > 1000 (Alpha, MIPS), and passing a negative integer to
+queue_delayed_work(unsigned long delay) causes sign extension,
+which wraps around the expiry time to the past, resulting in it
+being handled as 0 delay in the timer wheel.
+
+Let's use NLA_POLICY_FULL_RANGE() and limit the max to 1 day.
+
+The same max check is applied to sysctl as well.
+
+Note that this controls the probe interval for NTF_MANAGED
+entries, so the max of 1 day is unlikely to break any
+deployments.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98289]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98289</link>
+            <guid isPermaLink="false">CVE-2026-98289</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:30 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+af_unix: Unify scc_index when finalising SCC in __unix_walk_scc().
+
+Commit bfdb01283ee8 ("af_unix: Assign a unique index to SCC.")
+changed Tarjan's algorithm to update lowlink with lowlink,
+which is called lowpoint (unix_vertex.scc_index).
+
+unix_vertex_dead() assumes all vertices in an SCC share the same
+lowpoint, but this is not always true if an SCC has two or more
+back edges, depending on the order of DFS.
+
+For example, the graph below has two back edges from B to A
+and from C to B.
+
+  A --> B --> C
+  ^    | ^    |
+  `----' `----'
+
+If DFS walks through A -> B -> C -> B (-> C -> B) -> A (-> B -> A),
+each index and scc_index will be updated as follows.
+
+  A --> B --> C    C = (3, 3)  (index, scc_index)
+                   B = (2, 2)
+                   A = (1, 1)
+
+  A ... B ... C    C = (3, 2)<-.
+         ^    |    B = (2, 2) -'
+         `----'    A = (1, 1)
+
+  A ... B ... C    C = (3, 2)
+  ^    | .    .    B = (2, 1)<-.
+  `----'  ....     A = (1, 1) -'
+
+Then, unix_vertex_dead() thinks that B is passed to another
+SCC with scc_index 2, and the SCC is not garbage-collected.
+
+This does not happen if DFS walks in a different order below
+or starts from B.
+
+    1      3
+  A --> B --> C
+  ^    | ^    |
+  `----' `----'
+     2      4
+
+Let's unify scc_index across the SCC when finalising it.
+
+Note that updating v->index was previously done in unix_scc_dead(),
+when called from __unix_walk_scc(), just to save one loop.  Since
+__unix_walk_scc() now iterates over the SCC anyway, the update is
+moved back to __unix_walk_scc() and 'fast' argument is dropped.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98285]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98285</link>
+            <guid isPermaLink="false">CVE-2026-98285</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:29 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+net: bridge: vlan: fix bugs caused by switchdev deletion errors
+
+Allowing switchdev to prevent vlan deletion and error out in __vlan_del
+could cause multiple different issues - inconsistent state, memory leaks
+when flushing, NULL pointer dereference on bridge error when flushing.
+It doesn't make sense to allow it to stop __vlan_del, so log the error
+and continue with software vlan deletion. This is also consistent with
+8021q behaviour.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98284]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98284</link>
+            <guid isPermaLink="false">CVE-2026-98284</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:29 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+netlink: do not free nlk->groups while lockless readers can use it
+
+netlink_realloc_groups() uses krealloc() under netlink_table_grab().
+Whenever NLGRPSZ(groups) lands in a different kmalloc bucket, the old
+bitmap is freed immediately.
+
+Two readers of nlk->groups / nlk->ngroups do not hold the netlink
+table lock:
+
+1) sk_diag_dump_groups(). Hashed (bound) sockets are dumped from the
+   rhashtable walk in __netlink_diag_dump(), which only holds RCU.
+   Only the mc_list part of the dump takes nl_table_lock.
+
+2) netlink_native_seq_show() (/proc/net/netlink), whose walk has been
+   lockless since commit 21e4902aea80 ("netlink: Lockless lookup with
+   RCU grace period in socket release").
+
+Both can read a freed buffer, and sk_diag_dump_groups() can also read
+past the end of the old (smaller) buffer if it happens to load the old
+@groups pointer together with the new @ngroups value, copying the
+result into a NETLINK_DIAG_GROUPS attribute.
+
+This is the same class of bug that commit f773608026ee ("netlink:
+access nlk groups safely in netlink bind and getname") fixed for bind()
+and getname(); these two readers were missed. Simply grabbing the table
+lock in sk_diag_dump_groups() is not an option, because it is also
+called with nl_table_lock already held from the mc_list section of the
+dump.
+
+Make the lockless readers safe instead:
+
+- Allocate a new bitmap and free the old one after an RCU grace period,
+  instead of relying on the implicit kfree() done by krealloc().
+
+- Publish @groups before @ngroups, both with release semantics, and have
+  the lockless readers load @ngroups first. A reader can then never pair
+  the new (bigger) size with the old (smaller) buffer, and a reader
+  picking up the new pointer while still seeing the old size is
+  guaranteed to see the initialized bitmap.
+
+netlink_realloc_groups() is called from process context (bind() and
+setsockopt()), so kfree_rcu_mightsleep() can be used, once the table
+has been released.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98271]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98271</link>
+            <guid isPermaLink="false">CVE-2026-98271</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:28 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+net: skbuff: do not leave stale header offsets after pskb_carve()
+
+pskb_carve_inside_header() and pskb_carve_inside_nonlinear() remove
+the first bytes of a packet and reallocate skb->head.
+
+All the headers that were present before the operation are gone,
+but both functions call skb_headers_offset_update(skb, 0), which
+is a no-op : skb->mac_header, skb->network_header,
+skb->transport_header and skb->csum_start keep their old values and
+now describe bytes which are no longer there.
+
+Both helpers size the new head from the old skb_end_offset(), so the
+stale offsets still land inside the new allocation. They point past
+skb_tail_pointer() though, to bytes that were never initialized.
+
+pskb_carve_inside_nonlinear() is the worst case, because it leaves a
+zombie skb with an empty linear part (skb->data ==
+skb_tail_pointer(skb), skb_headlen(skb) == 0), while
+skb_mac_header_was_set() is still true and skb->mac_header is way
+ahead of skb->data.
+
+The only user of pskb_extract() is rds_tcp_data_recv(), and the
+carved skb is queued on tinc->ti_skb_list. When the RDS incoming
+message is released, rds_tcp_inc_free() calls skb_queue_purge(),
+which frees the skbs with SKB_DROP_REASON_QUEUE_PURGE. This is
+visible from drop_monitor, which then tries to pull back to the
+(bogus) mac header :
+
+skbuff: __skb_pull(len=234)
+skb len=6968 data_len=6968 headroom=0 headlen=0 tailroom=0
+end-tail=384 mac=(234,14) mac_len=14 net=(248,40) trans=288
+shinfo(txflags=0 nr_frags=1 gso(size=1428 type=16 segs=5))
+csum(0x100120 start=288 offset=16 ip_summed=3 complete_sw=0 valid=1 level=0)
+hash(0x7b446c6c sw=0 l4=1) proto=0x86dd pkttype=0 iif=60
+kernel BUG at ./include/linux/skbuff.h:2847!
+
+Add skb_carve_reset_headers() to mark the mac and transport headers
+as not set, reset the network header, clear skb->mac_len, and drop
+a now meaningless CHECKSUM_PARTIAL (csum_start no longer describes
+anything).
+
+Invalidate the inner offsets as well. Unlike mac_header and
+transport_header they have no "unset" sentinel, so a leftover
+non-zero value still looks like a real header. Zero
+skb->inner_mac_header, skb->inner_network_header,
+skb->inner_transport_header, skb->inner_protocol and
+skb->encapsulation, so that all the header state is invalidated in
+one place.
+
+v2: fixed an inaccurate changelog. The stale offsets stay inside the
+    new skb->head, which is never smaller than the old one, they
+    simply point past skb_tail_pointer() to bytes that are gone.
+    Thanks to Xuanqiang Luo for insisting on this.
+    Also invalidate the inner header state, as suggested by the
+    netdev AI review :
+    https://netdev-ai.bots.linux.dev/sashiko/#/patchset/20260911114922.621937-1-edumazet%40google.com]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98118 [CVSS:3.1 7.1 HIGH]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98118</link>
+            <guid isPermaLink="false">CVE-2026-98118</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:17 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+netfs: Fix readahead synchronisation issues by loading all folios upfront
+
+There are some synchronisation issues that derive from the app thread
+adding more folios to the rolling buffer whilst the collector thread is
+looking at them or trying to clear them, such as determining the setting of
+front_folio_order when the next folio hasn't been added yet,
+
+The reason for the rolling buffer approach is that loading the buffer
+upfront and then dropping all the refs just acquired is quite a slow
+operation, and loading progressively allows some of the cost to be deferred
+until after at least some of the I/O is started.
+
+Instead, a better way is to load all the folios into the rolling buffer
+upfront - and then drop the refs later, once the I/O is in progress.  (Even
+better would be for the refs not to be there at all.)
+
+Fix this by changing the rolling buffer loader to load all the folios
+selected by the VM for readahead upfront into the folio queue.  The folio
+queue is allocated a batch worth at a time as we don't know how many folios
+are involved (the readahead_control struct, alas, has a page count, not a
+folio count).
+
+The folio refs acquired from readahead are then dropped in bulk once the
+first subrequest is dispatched as it's quite a slow operation.  The
+collector waits for NETFS_RREQ_NEED_PUT_RA_REFS to be cleared so that it
+doesn't unlock folios before the xarray has been scanned for them.
+
+This simplifies the buffer handling later and isn't noticeably slower as
+the xarray doesn't need to be modified and the folios are all already
+pre-locked.
+
+Score: 7.1 (HIGH)
+Vector: CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:H]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98097 [CVSS:3.1 5.3 MEDIUM]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98097</link>
+            <guid isPermaLink="false">CVE-2026-98097</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:15 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+tipc: Dont send random pad bytes in RESET/ACTIVATE messages
+
+The interface name is passed in a fixed length (TIPC_MAX_IF_NAME) buffer.
+Replace the strcpy(data, l->if_name) with memcpy() so that the
+pad bytes are actually written (l->if_name[] is zero padded)
+rather than sending random bytes from the skb to the remote system.
+
+Replace two other strcpy() with strscpy().
+
+Score: 5.3 (MEDIUM)
+Vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-98079 [CVSS:3.1 5.5 MEDIUM]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-98079</link>
+            <guid isPermaLink="false">CVE-2026-98079</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:14 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+btrfs: zstd: fix lost wakeup when waiting for a workspace
+
+A writer can sleep forever in zstd_get_workspace() even though a workspace
+is free.  When zstd_alloc_workspace() fails, the task is queued on
+zwsm->wait and schedules unconditionally, never re-testing the pool.
+zstd_put_workspace() publishes the workspace and then calls cond_wake_up(),
+which only wakes when a sleeper is already visible, so a workspace returned
+between the failed allocation and prepare_to_wait() wakes nobody.  The
+window is wide: zstd_alloc_workspace() goes through kvmalloc() and may
+enter reclaim.
+
+Only a max level workspace triggers the wakeup and one is deliberately kept
+allocated as the fallback every waiter waits for, so once its wakeup is
+lost the writer stays in TASK_UNINTERRUPTIBLE until some other task happens
+to return one.  Re-check the pool after prepare_to_wait() has published the
+waiter, and use the workspace if one turned up.
+
+Score: 5.5 (MEDIUM)
+Vector: CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-97989]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-97989</link>
+            <guid isPermaLink="false">CVE-2026-97989</guid>
+            <pubDate>Sun, 20 Dec 2026 23:23:07 GMT</pubDate>
+            <description><![CDATA[In the Linux kernel, the following vulnerability has been resolved:
+
+vduse: validate virtqueue alignment
+
+vduse_validate_config() only checks the upper bound of vq_align. Invalid
+values can therefore reach vring_create_virtqueue_map(). The split-ring
+helpers use align - 1 as a bit mask, so the alignment must be a non-zero
+power of two. A zero value makes vring_size() drop the descriptor and
+available-ring part and vring_init() leave the used ring pointer NULL.
+
+The VIRTIO spec requires the used ring to start at an address
+aligned to at least 4 bytes. Reject values below VRING_USED_ALIGN_SIZE as
+well as non-power-of-two values before they reach the virtio ring helpers.
+
+Opening a virtio-net device created with vq_align=0 triggered:
+
+BUG: KASAN: null-ptr-deref in virtqueue_kick_prepare_split+0xe3/0x100
+Read of size 2 at addr 0000000000000000 by task systemd-network/1062
+
+Call Trace (relevant frames):
+ dump_stack_lvl
+ print_report
+ kasan_report
+ __asan_load2
+ virtqueue_kick_prepare_split+0xe3/0x100
+ virtqueue_kick_prepare+0x40/0x60
+ try_fill_recv+0x857/0x1250
+ virtnet_open+0x189/0x460
+ __dev_open+0x225/0x390
+ __dev_change_flags+0x368/0x3b0
+ netif_change_flags+0x56/0xc0
+ do_setlink.isra.0+0x68c/0x1e30
+
+Validate the value before it reaches the virtio ring helpers.]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-97700 [CVSS:4.0 7.9 HIGH]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-97700</link>
+            <guid isPermaLink="false">CVE-2026-97700</guid>
+            <pubDate>Sun, 20 Dec 2026 23:22:41 GMT</pubDate>
+            <description><![CDATA[delight-rhino-sandbox is a sandbox to execute JavaScript code with Rhino in Java. Prior to version 0.2.5, when an embedding application enables safe standard objects in delight-rhino-sandbox, scope initialization returns before installing the class access filter and safe wrapper factory. An attacker who can provide JavaScript for that sandbox to execute can access Java classes on the application's classpath and escape the intended restrictions. Version 0.2.5 patches the issue.
+
+Score: 7.9 (HIGH)
+Vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-95681 [CVSS:3.1 7.7 HIGH]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-95681</link>
+            <guid isPermaLink="false">CVE-2026-95681</guid>
+            <pubDate>Sun, 20 Dec 2026 23:20:02 GMT</pubDate>
+            <description><![CDATA[IBM Sterling B2B Integrator 6.2.1.0 through 6.2.1.3 and 6.2.2.0 through 6.2.2.2, and IBM Sterling File Gateway 6.2.1.0 through 6.2.1.3 and 6.2.2.0 through 6.2.2.2 are vulnerable to server-side request forgery (SSRF), caused by improper validation of user inputs.
+
+Score: 7.7 (HIGH)
+Vector: CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N]]></description>
+        </item>
+        <item>
+            <title><![CDATA[CVE-2026-95677 [CVSS:3.1 4.9 MEDIUM]]]></title>
+            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-95677</link>
+            <guid isPermaLink="false">CVE-2026-95677</guid>
+            <pubDate>Sun, 20 Dec 2026 23:20:02 GMT</pubDate>
+            <description><![CDATA[IBM Sterling B2B Integrator 6.2.1.0 through 6.2.1.3 and 6.2.2.0 through 6.2.2.2, and IBM Sterling File Gateway 6.2.1.0 through 6.2.1.3 and 6.2.2.0 through 6.2.2.2 could allow a remote authenticated attacker to obtain sensitive information due to exposure of sensitive data in the B2B API.
+
+Score: 4.9 (MEDIUM)
+Vector: CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:N/A:N]]></description>
+        </item>
         <item>
             <title><![CDATA[CVE-2026-94556 [CVSS:3.1 5.5 MEDIUM]]]></title>
             <link>https://nvd.nist.gov/vuln/detail/CVE-2026-94556</link>
@@ -1064,422 +2280,6 @@ Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:A/VC:L/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X
 
 Score: 7.3 (HIGH)
 Vector: CVSS:4.0/AV:P/AC:H/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21203 [CVSS:4.0 6.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21203</link>
-            <guid isPermaLink="false">CVE-2026-21203</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:06 GMT</pubDate>
-            <description><![CDATA[Improper input validation in Settings prior to SMR Dec-2026 Release 1 allows local privileged attackers to launch arbitrary activity with system privilege.
-
-Score: 6.9 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:L/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21202 [CVSS:4.0 6.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21202</link>
-            <guid isPermaLink="false">CVE-2026-21202</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:06 GMT</pubDate>
-            <description><![CDATA[Improper validation of array index in CameraXService prior to SMR Dec-2026 Release 1 allows local attackers to write out-of-bounds memory.
-
-Score: 6.9 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21201 [CVSS:4.0 6.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21201</link>
-            <guid isPermaLink="false">CVE-2026-21201</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:06 GMT</pubDate>
-            <description><![CDATA[Improper verification of intent by broadcast receiver in Settings prior to SMR Dec-2026 Release 1 allows local privileged attackers to launch arbitrary activity with system privilege.
-
-Score: 6.9 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:L/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21200 [CVSS:4.0 5.3 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21200</link>
-            <guid isPermaLink="false">CVE-2026-21200</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:06 GMT</pubDate>
-            <description><![CDATA[Improper handling of exceptional conditions in bootloader prior to SMR Dec-2026 Release 1 allows physical attackers to execute arbitrary code.
-
-Score: 5.3 (MEDIUM)
-Vector: CVSS:4.0/AV:P/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21199 [CVSS:4.0 8.4 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21199</link>
-            <guid isPermaLink="false">CVE-2026-21199</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:05 GMT</pubDate>
-            <description><![CDATA[Time-of-check time-of-use (TOCTOU) race condition in Fingerprint trustlet prior to SMR Dec-2026 Release 1 allows local privileged attackers to potentially execute arbitrary code.
-
-Score: 8.4 (HIGH)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21198 [CVSS:4.0 8.4 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21198</link>
-            <guid isPermaLink="false">CVE-2026-21198</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:05 GMT</pubDate>
-            <description><![CDATA[Stack-based buffer overflow in SCameraService prior to SMR Dec-2026 Release 1 allows local attackers to execute arbitrary code.
-
-Score: 8.4 (HIGH)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21197 [CVSS:4.0 6.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21197</link>
-            <guid isPermaLink="false">CVE-2026-21197</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:05 GMT</pubDate>
-            <description><![CDATA[Improper handling of insufficient permission in Samsung Dialer prior to SMR Dec-2026 Release 1 allows local attackers to trigger backup and restore.
-
-Score: 6.9 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21196 [CVSS:4.0 6.8 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21196</link>
-            <guid isPermaLink="false">CVE-2026-21196</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:05 GMT</pubDate>
-            <description><![CDATA[Improper input validation in Fingerprint trustlet prior to SMR Dec-2026 Release 1 allows local privileged attackers to write out-of-bounds memory.
-
-Score: 6.8 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21195 [CVSS:4.0 5.1 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21195</link>
-            <guid isPermaLink="false">CVE-2026-21195</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:05 GMT</pubDate>
-            <description><![CDATA[Improper validation of specified quantity in input in bootloader prior to SMR Dec-2026 Release 1 allows physical attackers to access out-of-bounds memory.
-
-Score: 5.1 (MEDIUM)
-Vector: CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21194 [CVSS:4.0 5.1 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21194</link>
-            <guid isPermaLink="false">CVE-2026-21194</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:05 GMT</pubDate>
-            <description><![CDATA[Use of out-of-range pointer offset in bootloader prior to SMR Dec-2026 Release 1 allows physical attackers to access out-of-bounds memory.
-
-Score: 5.1 (MEDIUM)
-Vector: CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21193 [CVSS:4.0 5.3 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21193</link>
-            <guid isPermaLink="false">CVE-2026-21193</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:05 GMT</pubDate>
-            <description><![CDATA[Improper enforcement of behavioral workflow in Samsung Contacts prior to SMR Dec-2026 Release 1 allows local attackers to inject arbitrary contacts.
-
-Score: 5.3 (MEDIUM)
-Vector: CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21192 [CVSS:4.0 5.3 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21192</link>
-            <guid isPermaLink="false">CVE-2026-21192</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:05 GMT</pubDate>
-            <description><![CDATA[Improper authorization in Samsung Contacts prior to SMR Dec-2026 Release 1 allows local attackers to inject arbitrary contacts.
-
-Score: 5.3 (MEDIUM)
-Vector: CVSS:4.0/AV:A/AC:L/AT:N/PR:N/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21191 [CVSS:4.0 7 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21191</link>
-            <guid isPermaLink="false">CVE-2026-21191</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:04 GMT</pubDate>
-            <description><![CDATA[Improper privilege management in SetupWizard prior to SMR Dec-2026 Release 1 allows local attackers to trigger various functions by spoofing protected-broadcast.
-
-Score: 7 (HIGH)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21190 [CVSS:4.0 8.5 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21190</link>
-            <guid isPermaLink="false">CVE-2026-21190</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:04 GMT</pubDate>
-            <description><![CDATA[Heap-based buffer overflow in libimagecodec.quram.so prior to SMR Dec-2026 Release 1 allows local attackers to execute arbitrary code.
-
-Score: 8.5 (HIGH)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21189 [CVSS:4.0 6.8 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21189</link>
-            <guid isPermaLink="false">CVE-2026-21189</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:04 GMT</pubDate>
-            <description><![CDATA[Improper validation of array index in FilterProvider prior to SMR Dec-2026 Release 1 allows local attackers to write out-of-bounds memory.
-
-Score: 6.8 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:L/VI:L/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21188 [CVSS:4.0 4.6 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21188</link>
-            <guid isPermaLink="false">CVE-2026-21188</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:04 GMT</pubDate>
-            <description><![CDATA[Improper intent redirection in Voyager prior to SMR Dec-2026 Release 1 allows local attackers to launch arbitrary activities with system privilege.
-
-Score: 4.6 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:P/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21187 [CVSS:4.0 7 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21187</link>
-            <guid isPermaLink="false">CVE-2026-21187</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:04 GMT</pubDate>
-            <description><![CDATA[Improper input validation in Voyager prior to SMR Dec-2026 Release 1 allows local attackers to execute arbitrary code with system privilege.
-
-Score: 7 (HIGH)
-Vector: CVSS:4.0/AV:L/AC:L/AT:P/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21186 [CVSS:4.0 6.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21186</link>
-            <guid isPermaLink="false">CVE-2026-21186</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:04 GMT</pubDate>
-            <description><![CDATA[Improper input validation in libsheifdecadapter.so prior to SMR Dec-2026 Release 1 allows local attackers to write out-of-bounds memory.
-
-Score: 6.9 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21185 [CVSS:4.0 6.7 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21185</link>
-            <guid isPermaLink="false">CVE-2026-21185</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:04 GMT</pubDate>
-            <description><![CDATA[Double free in shub prior to SMR Dec-2026 Release 1 allows local privileged attackers to cause memory corruption.
-
-Score: 6.7 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:H/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21184 [CVSS:4.0 4.8 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21184</link>
-            <guid isPermaLink="false">CVE-2026-21184</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:04 GMT</pubDate>
-            <description><![CDATA[Heap-based buffer overflow in libimagecodec.quram.so prior to SMR Dec-2026 Release 1 allows local attackers to execute arbitrary code. User interaction is required for triggering this vulnerability.
-
-Score: 4.8 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21183 [CVSS:4.0 6.7 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21183</link>
-            <guid isPermaLink="false">CVE-2026-21183</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:03 GMT</pubDate>
-            <description><![CDATA[Use of implicit intent for sensitive communication in Settings prior to SMR Dec-2026 Release 1 allows local attackers to bypass biometric authentication. User interaction is required for triggering this vulnerability.
-
-Score: 6.7 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:A/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21182 [CVSS:4.0 6.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21182</link>
-            <guid isPermaLink="false">CVE-2026-21182</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:03 GMT</pubDate>
-            <description><![CDATA[Improper authorization in ApplicationPolicy prior to SMR Dec-2026 Release 1 allows local attackers to change container policies.
-
-Score: 6.9 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21180 [CVSS:4.0 2.4 LOW]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21180</link>
-            <guid isPermaLink="false">CVE-2026-21180</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:03 GMT</pubDate>
-            <description><![CDATA[Improper authorization in Smart View prior to SMR Dec-2026 Release 1 allows physical attackers to access video data across multiple user profiles.
-
-Score: 2.4 (LOW)
-Vector: CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21179 [CVSS:4.0 6.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21179</link>
-            <guid isPermaLink="false">CVE-2026-21179</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:03 GMT</pubDate>
-            <description><![CDATA[Improper export of android application components in SecXRControllerService prior to SMR Dec-2026 Release 1 allows local attackers to connect or disconnect the Galaxy XR controller.
-
-Score: 6.9 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-21178 [CVSS:4.0 6.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-21178</link>
-            <guid isPermaLink="false">CVE-2026-21178</guid>
-            <pubDate>Sun, 20 Dec 2026 21:29:03 GMT</pubDate>
-            <description><![CDATA[Improper access control in AccessibilityManagerService prior to SMR Dec-2026 Release 1 allows local attackers to enable accessibility service without the required permission.
-
-Score: 6.9 (MEDIUM)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:L/VA:L/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-19706 [CVSS:3.1 8.3 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-19706</link>
-            <guid isPermaLink="false">CVE-2026-19706</guid>
-            <pubDate>Sun, 20 Dec 2026 21:24:47 GMT</pubDate>
-            <description><![CDATA[During ABI bootstrap, the bootstrap node's approve-csr.service approves and signs every CSR without identity validation.
-
-An attacker on the install network can retrieve the unauthenticated Ignition file (ports 22623/22624), extract a limited kubeconfig, submit a CSR for CN=system:admin, receive the signed certificate, and gain full cluster-admin access.
-
-Exploitable only during the narrow bootstrap window.
-
-Score: 8.3 (HIGH)
-Vector: CVSS:3.1/AV:A/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-18939 [CVSS:3.1 6.5 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-18939</link>
-            <guid isPermaLink="false">CVE-2026-18939</guid>
-            <pubDate>Sun, 20 Dec 2026 21:23:40 GMT</pubDate>
-            <description><![CDATA[IBM Financial Transaction Manager (FTM) 4.0.6.0 - 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 - 4.0.11.2 could allow a local attacker to obtain sensitive information due to the use of a hard-coded cryptographic key.
-
-Score: 6.5 (MEDIUM)
-Vector: CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:N/A:N]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-18183 [CVSS:3.1 6.5 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-18183</link>
-            <guid isPermaLink="false">CVE-2026-18183</guid>
-            <pubDate>Sun, 20 Dec 2026 21:22:35 GMT</pubDate>
-            <description><![CDATA[IBM Financial Transaction Manager (FTM) 4.0.6.0 - 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 - 4.0.11.2 could allow a remote attacker to cause a denial of service due to uncontrolled resource consumption.
-
-Score: 6.5 (MEDIUM)
-Vector: CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-18138 [CVSS:3.1 6.5 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-18138</link>
-            <guid isPermaLink="false">CVE-2026-18138</guid>
-            <pubDate>Sun, 20 Dec 2026 21:22:31 GMT</pubDate>
-            <description><![CDATA[IBM Financial Transaction Manager (FTM) 4.0.6.0 - 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 - 4.0.11.2 could allow a remote authenticated attacker to obtain sensitive information due to SQL injection.
-
-Score: 6.5 (MEDIUM)
-Vector: CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-18088 [CVSS:3.1 9.3 CRITICAL]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-18088</link>
-            <guid isPermaLink="false">CVE-2026-18088</guid>
-            <pubDate>Sun, 20 Dec 2026 21:22:27 GMT</pubDate>
-            <description><![CDATA[IBM Financial Transaction Manager (FTM) 4.0.6.0 - 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 - 4.0.11.2 could allow a remote attacker to obtain sensitive information and perform unauthorized actions due to cross-site scripting.
-
-Score: 9.3 (CRITICAL)
-Vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-15565 [CVSS:3.1 7.5 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-15565</link>
-            <guid isPermaLink="false">CVE-2026-15565</guid>
-            <pubDate>Sun, 20 Dec 2026 21:18:37 GMT</pubDate>
-            <description><![CDATA[A flaw was found in Undertow. A remote attacker can cause Out of Memory on websockets endpoint without authentication on any @ServerEndpoint class that has any @OnMessage method. This allows an attacker to cause Denial of Service attack without authentication and using only a standard WebSocket handshake.
-
-Score: 7.5 (HIGH)
-Vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156266 [CVSS:3.1 6.8 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156266</link>
-            <guid isPermaLink="false">CVE-2026-156266</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:19 GMT</pubDate>
-            <description><![CDATA[Distribution before 3.1.5 sends headers such as Authorization to cross-origin redirect targets. This occurs in notifications/http.go.
-
-Score: 6.8 (MEDIUM)
-Vector: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:N/A:N]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156263 [CVSS:4.0 7.3 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156263</link>
-            <guid isPermaLink="false">CVE-2026-156263</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:19 GMT</pubDate>
-            <description><![CDATA[DigitalOcean do-agent before 3.18.18 does not keep root-executed files owned by root.
-
-Score: 7.3 (HIGH)
-Vector: CVSS:4.0/AV:L/AC:L/AT:P/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156210 [CVSS:4.0 8.5 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156210</link>
-            <guid isPermaLink="false">CVE-2026-156210</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:19 GMT</pubDate>
-            <description><![CDATA[The N-able ProSpamFilter add-on for DirectAdmin before 4.0.1797661647 does not reliably verify the calling process of a privileged helper binary. A local user with the ability to run commands on the server can bypass the check and obtain root-level access to the add-on's credentials.
-
-Score: 8.5 (HIGH)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156209 [CVSS:4.0 8.5 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156209</link>
-            <guid isPermaLink="false">CVE-2026-156209</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:19 GMT</pubDate>
-            <description><![CDATA[The N-able ProSpamFilter add-on for cPanel before v3.0.1797600620 does not reliably verify the calling process of a privileged helper binary. A local user with the ability to run commands on the server can bypass the check and obtain root-level access to the add-on's credentials.
-
-Score: 8.5 (HIGH)
-Vector: CVSS:4.0/AV:L/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156195 [CVSS:3.1 5.9 MEDIUM]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156195</link>
-            <guid isPermaLink="false">CVE-2026-156195</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:19 GMT</pubDate>
-            <description><![CDATA[### Summary
-
-Routes that define multiple parameters in a single path segment (such as `/date/{year}-{month}-{day}` or `/files/{page}.{lang}.html`) or consecutive `path` parameters allowed polynomial regex backtracking on crafted non-matching request paths.
-
-### Impact
-
-An unauthenticated attacker sending a short non-matching URL to an application exposing a compound-parameter route could consume excessive CPU synchronously on the event loop and stall the worker ([CWE-1333](https://cwe.mitre.org/data/definitions/1333.html), [CWE-400](https://cwe.mitre.org/data/definitions/400.html)). Frameworks built on Starlette, such as FastAPI, are also affected when defining such routes.
-
-Applications whose routes have at most one parameter per path segment (such as `/users/{user_id}` or `/items/{id:int}`) are not affected.
-
-### Mitigation
-
-Upgrade to Starlette `1.11.2` or later, which prevents subsequent parameters in the same segment from matching their preceding separator.
-
-Score: 5.9 (MEDIUM)
-Vector: CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156192 [CVSS:4.0 10 CRITICAL]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156192</link>
-            <guid isPermaLink="false">CVE-2026-156192</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:19 GMT</pubDate>
-            <description><![CDATA[A security flaw has been discovered in Symetrix Edge Audio DSP 1.26. This issue affects the function IsUserAuthenticated of the component arc_mix_cgi/arc_web_cgi/dialer_cgi. The manipulation results in improper authentication. The attack may be launched remotely. The vendor was contacted early about this disclosure but did not respond in any way.
-
-Score: 10 (CRITICAL)
-Vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156191 [CVSS:4.0 9.3 CRITICAL]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156191</link>
-            <guid isPermaLink="false">CVE-2026-156191</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:18 GMT</pubDate>
-            <description><![CDATA[A vulnerability was identified in Symetrix Edge Audio DSP 1.26. This vulnerability affects the function IsUserAuthenticated of the component arc_mix_cgi. The manipulation of the argument Instance leads to stack-based buffer overflow. The attack may be initiated remotely. The exploit is publicly available and might be used. The vendor was contacted early about this disclosure but did not respond in any way.
-
-Score: 9.3 (CRITICAL)
-Vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:P/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156190 [CVSS:4.0 10 CRITICAL]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156190</link>
-            <guid isPermaLink="false">CVE-2026-156190</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:18 GMT</pubDate>
-            <description><![CDATA[A vulnerability was determined in Symetrix Edge Audio DSP 1.26. This affects an unknown part of the component arc_mix_cgi. Executing a manipulation can lead to os command injection. The attack can be launched remotely. The vendor was contacted early about this disclosure but did not respond in any way.
-
-Score: 10 (CRITICAL)
-Vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
-        </item>
-        <item>
-            <title><![CDATA[CVE-2026-156181 [CVSS:4.0 8.7 HIGH]]]></title>
-            <link>https://nvd.nist.gov/vuln/detail/CVE-2026-156181</link>
-            <guid isPermaLink="false">CVE-2026-156181</guid>
-            <pubDate>Sun, 20 Dec 2026 21:17:18 GMT</pubDate>
-            <description><![CDATA[BerriAI LiteLLM 1.87.0 before 1.108.25, 1.109.0 before 1.112.2, and 1.113.0.dev1 before 1.113.0rc2 contains a server-side request forgery vulnerability because the Gemini managed agents /v1beta/agents routes do not restrict caller-supplied request fields such as the provider endpoint. Any API key holder can make the proxy send requests to internal network services and read the responses, exposing internal data and credentials.
-
-Score: 8.7 (HIGH)
-Vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X]]></description>
         </item>
     </channel>
 </rss>
